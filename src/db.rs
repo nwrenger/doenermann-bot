@@ -93,7 +93,7 @@ pub struct Character {
     pub mal_id: u32,
     pub name: String,
     pub goon_credits: u32,
-    pub image_key: String,
+    pub image_key: Option<String>,
 }
 
 impl PrimaryKey for Character {
@@ -109,26 +109,31 @@ impl From<RadomCharacterResponse> for Character {
         Self {
             mal_id: r.data.mal_id,
             name: r.data.name,
-            goon_credits: r.data.favorites,
-            image_key: Self::image_key_from_url(&r.data.images.webp.image_url).unwrap_or_default(),
+            goon_credits: r.data.favorites.unwrap_or_default(),
+            image_key: r
+                .data
+                .images
+                .webp
+                .image_url
+                .as_ref()
+                .and_then(Self::image_key_from_url),
         }
     }
 }
 
 impl Character {
     pub fn image_url(&self) -> Option<String> {
-        if self.image_key.is_empty() {
-            None
-        } else {
-            Some(format!("{IMAGE_BASE}/{}.{IMAGE_EXTENSION}", self.image_key))
-        }
+        self.image_key
+            .as_ref()
+            .filter(|key| !key.is_empty())
+            .map(|key| format!("{IMAGE_BASE}/{key}.{IMAGE_EXTENSION}"))
     }
 
     pub fn image_key_from_url(url: &Url) -> Option<String> {
         url.path()
-            .strip_prefix("/images/characters/")
-            .and_then(|path| path.strip_suffix(".webp"))
-            .map(str::to_string)
+            .strip_prefix("/images/characters/")?
+            .rsplit_once('.')
+            .map(|(key, _)| key.to_owned())
     }
 
     pub fn from_payload(payload: &str) -> Option<Self> {
@@ -140,7 +145,7 @@ impl Character {
             mal_id: mal_id.parse().ok()?,
             name: name.to_string(),
             goon_credits: goon_credits.parse().ok()?,
-            image_key: image_key.to_string(),
+            image_key: (!image_key.is_empty()).then(|| image_key.to_owned()),
         })
     }
 }

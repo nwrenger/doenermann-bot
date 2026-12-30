@@ -16,9 +16,9 @@ pub enum Error {
     Toml(String),
     /// Reqwest Error
     Reqwest(String),
-    /// Jikan API rate limit
+    /// Jikan Edge API rate limit
     RateLimit,
-    /// Jikan API error
+    /// Jikan Edge API error
     Jikan(String),
     /// Unathorized action
     Unauthorized,

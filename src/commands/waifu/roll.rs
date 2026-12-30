@@ -19,7 +19,10 @@ pub async fn run(db: Arc<AtomicDatabase<Database>>) -> Result<CreateInteractionR
     let claim = CreateComponent::ActionRow(CreateActionRow::Buttons(
         vec![CreateButton::new(format!(
             "claim:{},{},{},{}",
-            character.mal_id, character.name, character.goon_credits, character.image_key
+            character.mal_id,
+            character.name,
+            character.goon_credits,
+            character.image_key.unwrap_or_default()
         ))
         .label("Claim")
         .style(ButtonStyle::Secondary)]

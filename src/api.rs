@@ -1,7 +1,7 @@
 use serde::Deserialize;
 use url::Url;
 
-const API_BASE: &str = "https://api.jikan.moe/v4";
+const API_BASE: &str = "https://jikan.lucashdo.com/v4";
 pub const MAL_PAGE: &str = "https://myanimelist.net/character";
 pub const IMAGE_BASE: &str = "https://cdn.myanimelist.net/images/characters";
 pub const IMAGE_EXTENSION: &str = "webp";
@@ -21,7 +21,7 @@ pub struct CharacterData {
     pub mal_id: u32,
     pub images: Images,
     pub name: String,
-    pub favorites: u32,
+    pub favorites: Option<u32>,
 }
 
 #[derive(Deserialize)]
@@ -31,7 +31,7 @@ pub struct Images {
 
 #[derive(Deserialize)]
 pub struct WebpImages {
-    pub image_url: Url,
+    pub image_url: Option<Url>,
 }
 
 #[derive(Deserialize)]
